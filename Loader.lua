@@ -353,6 +353,7 @@ PUSL.configure({ serviceId = "xbenjaminx" })
 local GAMES = {
     [129481103505596] = "https://vault.pandauth.com/vss/cc1cf3c8d3d52c62", --แมพเด็กใต้
     [116750055341696] = "https://vault.pandauth.com/vss/9967c3b621b283a1", --แมพส่องพระ
+    [97907976871020] = "https://vault.pandauth.com/vss/9967c3b621b283a1", --แมพส่องพระสุสาน
 }
 
 local KEY_FILE = "BenJaMinZhub_key.txt"
