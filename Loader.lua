@@ -4,7 +4,7 @@ local Lighting = game:GetService("Lighting")
 local StarterGui = game:GetService("StarterGui")
 local CoreGui = game:GetService("CoreGui")
 local GuiService = game:GetService("GuiService")
-GuiService:ToggleDevConsole()
+GuiService:SetGameplayPausedNotificationEnabled(false)
 
 local player = Players.LocalPlayer
 local env = (getgenv and getgenv()) or _G
