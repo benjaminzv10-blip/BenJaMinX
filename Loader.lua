@@ -3,15 +3,6 @@ local Players = game:GetService("Players")
 local Lighting = game:GetService("Lighting")
 local StarterGui = game:GetService("StarterGui")
 local CoreGui = game:GetService("CoreGui")
-local GuiService = game:GetService("GuiService")
-GuiService:SetGameplayPausedNotificationEnabled(false)
-local VirtualUser = game:GetService("VirtualUser")
-local Player = Players.LocalPlayer
-Player.Idled:Connect(function()
-    VirtualUser:CaptureController()
-    VirtualUser:ClickButton2(Vector2.new())
-end)
-
 
 local player = Players.LocalPlayer
 local env = (getgenv and getgenv()) or _G
