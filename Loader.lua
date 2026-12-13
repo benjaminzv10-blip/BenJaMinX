@@ -1,19 +1,22 @@
-local PUSL = loadstring(game:HttpGet("https://secure.pandauth.com/pv4/lib"))()
-PUSL.configure({ serviceId = "benjaminx" })
+local okLib, PUSL = pcall(function()
+    return loadstring(game:HttpGet("https://secure.pandauth.com/pv4/lib"))()
+end)
+
+if not okLib or not PUSL then
+    warn("[Panda] Failed to load PUSL library:", PUSL)
+    return
+end
+
+PUSL.configure({ serviceId = "xbenjaminx" })
 
 local GAMES = {
-    [129481103505596] = "https://vault.pandauth.com/kvs/c03e338b10f535b7", --แมพเด็กใต้
-    [116750055341696] = "https://vault.pandauth.com/kvs/681cce52b89f7e32", --แมพส่องพระ
+    [129481103505596] = "https://vault.pandauth.com/vss/cc1cf3c8d3d52c62", --แมพเด็กใต้
+    [116750055341696] = "https://vault.pandauth.com/vss/9967c3b621b283a1", --แมพส่องพระ
+    [97907976871020] = "https://vault.pandauth.com/vss/9967c3b621b283a1", --แมพส่องพระสุสาน
 }
 
 local KEY_FILE = "BenJaMinZhub_key.txt"
 local DISCORD_URL = "https://discord.gg/YVNckX5FkJ"
-
-local Players = game:GetService("Players")
-local StarterGui = game:GetService("StarterGui")
-local CoreGui = game:GetService("CoreGui")
-
-local env = (getgenv and getgenv()) or _G
 
 local busy = false
 local sg, box
@@ -47,7 +50,12 @@ local function runHub(key)
     env.KEY = key
     script_key = key
     _G.KEY = key
-    loadstring(game:HttpGet(url))()
+    local okRun, runErr = pcall(function()
+        loadstring(game:HttpGet(url))()
+    end)
+    if not okRun then
+        warn("[BenJaMinZ] Failed to run hub:", runErr)
+    end
 end
 
 local function createUI(prefill)
