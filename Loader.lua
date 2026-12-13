@@ -1,18 +1,36 @@
+local Players = game:GetService("Players")
+local CoreGui = game:GetService("CoreGui")
+local StarterGui = game:GetService("StarterGui")
+
+local GENV = (getgenv and getgenv()) or _G
+
+local function notify(text)
+    pcall(function()
+        StarterGui:SetCore("SendNotification", {
+            Title = "BenJaMinZ Hub",
+            Text = text,
+            Duration = 4
+        })
+    end)
+end
+
 local okLib, PUSL = pcall(function()
-    return loadstring(game:HttpGet("https://secure.pandauth.com/pv4/lib"))()
+    local src = game:HttpGet("https://secure.pandauth.com/pv4/lib")
+    return loadstring(src)()
 end)
 
-if not okLib or not PUSL then
+if not okLib or type(PUSL) ~= "table" then
     warn("[Panda] Failed to load PUSL library:", PUSL)
+    notify("โหลดระบบ Key ไม่สำเร็จ (ตรวจสอบอินเทอร์เน็ตหรือ Executor)")
     return
 end
 
 PUSL.configure({ serviceId = "xbenjaminx" })
 
 local GAMES = {
-    [129481103505596] = "https://vault.pandauth.com/vss/cc1cf3c8d3d52c62", --แมพเด็กใต้
-    [116750055341696] = "https://vault.pandauth.com/vss/9967c3b621b283a1", --แมพส่องพระ
-    [97907976871020] = "https://vault.pandauth.com/vss/9967c3b621b283a1", --แมพส่องพระสุสาน
+    [129481103505596] = "https://vault.pandauth.com/vss/cc1cf3c8d3d52c62", -- แมพเด็กใต้
+    [116750055341696] = "https://vault.pandauth.com/vss/9967c3b621b283a1", -- แมพส่องพระ
+    [97907976871020] = "https://vault.pandauth.com/vss/9967c3b621b283a1", -- แมพส่องพระสุสาน
 }
 
 local KEY_FILE = "BenJaMinZhub_key.txt"
@@ -28,40 +46,58 @@ local function getParentUI()
             return ui
         end
     end
-    return CoreGui
-end
-
-local function notify(text)
-    pcall(function()
-        StarterGui:SetCore("SendNotification", {
-            Title = "BenJaMinZ Hub",
-            Text = text,
-            Duration = 4
-        })
+    local okCore, _ = pcall(function()
+        return CoreGui.Name
     end)
+    if okCore then
+        return CoreGui
+    end
+    local lp = Players.LocalPlayer
+    return lp and lp:FindFirstChildOfClass("PlayerGui")
 end
 
 local function runHub(key)
     local url = GAMES[game.PlaceId]
     if not url then
-        return Players.LocalPlayer:Kick("Game not supported by BenJaMinZ Hub.")
+        local lp = Players.LocalPlayer
+        if lp then
+            lp:Kick("Game not supported by BenJaMinZ Hub.")
+        end
+        return
     end
-    env.script_key = key
-    env.KEY = key
+
+    GENV.script_key = key
+    GENV.KEY = key
     script_key = key
     _G.KEY = key
+
     local okRun, runErr = pcall(function()
-        loadstring(game:HttpGet(url))()
+        local scriptContent = game:HttpGet(url)
+        local fn, loadErr = loadstring(scriptContent)
+        if not fn then
+            error(loadErr)
+        end
+        fn()
     end)
+
     if not okRun then
         warn("[BenJaMinZ] Failed to run hub:", runErr)
+        notify("รันสคริปต์หลักไม่สำเร็จ (เช็ก Console F9)")
     end
 end
 
+local checkKey
+
 local function createUI(prefill)
     local parent = getParentUI()
-    if parent:FindFirstChild("BJM_KeyUI") then
-        parent.BJM_KeyUI:Destroy()
+    if not parent then
+        warn("[BenJaMinZ] No valid UI parent found")
+        return
+    end
+
+    local oldUI = parent:FindFirstChild("BJM_KeyUI")
+    if oldUI then
+        oldUI:Destroy()
     end
 
     sg = Instance.new("ScreenGui")
@@ -171,7 +207,7 @@ local function createUI(prefill)
     end)
 end
 
-function checkKey(raw, fromSaved)
+checkKey = function(raw, fromSaved)
     if busy then return end
     local key = tostring(raw or ""):gsub("%s+", "")
     if key == "" then
@@ -188,11 +224,16 @@ function checkKey(raw, fromSaved)
     busy = false
 
     if ok and type(res) == "table" and res.success then
-        if writefile then pcall(writefile, KEY_FILE, key) end
-        if sg then sg:Destroy(); sg = nil end
+        if writefile then
+            pcall(writefile, KEY_FILE, key)
+        end
+        if sg then
+            sg:Destroy()
+            sg = nil
+        end
         runHub(key)
     else
-        local detail = ok and res and (res.message or res.code or res.error) or tostring(res)
+        local detail = ok and type(res) == "table" and (res.message or res.code or res.error) or tostring(res)
         warn("[Panda] Invalid key | Detail:", detail)
         notify("Key ไม่ถูกต้องหรือหมดอายุ")
         if fromSaved and writefile then
@@ -206,7 +247,7 @@ function checkKey(raw, fromSaved)
     end
 end
 
-local envKey = tostring(env.script_key or env.KEY or script_key or ""):gsub("%s+", "")
+local envKey = tostring(GENV.script_key or GENV.KEY or script_key or ""):gsub("%s+", "")
 if envKey ~= "" then
     checkKey(envKey, false)
 else
